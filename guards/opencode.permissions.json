@@ -1,0 +1,40 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permission": {
+    "bash": {
+      "*": "ask",
+      "git status*": "allow",
+      "git diff*": "allow",
+      "git log*": "allow",
+      "git show*": "allow",
+      "git branch": "allow",
+      "git branch --show-current": "allow",
+      "git branch -a*": "allow",
+      "git rev-parse*": "allow",
+      "git rev-list*": "allow",
+      "git merge-base*": "allow",
+      "git ls-files*": "allow",
+      "git grep*": "allow",
+      "git fetch*": "allow",
+      "git switch*": "allow",
+      "git commit*": "deny",
+      "git push*": "deny",
+      "git merge *": "deny",
+      "git rebase*": "deny",
+      "git pull*": "deny",
+      "git reset*": "deny",
+      "git restore*": "deny",
+      "git clean*": "deny",
+      "git stash*": "deny",
+      "git tag*": "deny",
+      "git cherry-pick*": "deny",
+      "git revert*": "deny",
+      "git branch -D*": "deny",
+      "git checkout --*": "deny",
+      "git config*": "deny",
+      "rm -rf*": "deny",
+      "sudo*": "deny",
+      "npx prisma migrate reset*": "deny"
+    }
+  }
+}
