@@ -1,0 +1,108 @@
+# Yor project profile
+#
+# One file per project, kept OUTSIDE the project:
+#   $YOR_HOME/projects/<slug>/project.yaml      (YOR_HOME defaults to ~/.yor)
+#
+# Yor finds the profile whose `path` matches `git rev-parse --show-toplevel`.
+# If none matches, the skill offers to create one by asking you a few questions.
+#
+# Everything project-specific lives here, so the skills stay generic.
+# Anything left empty is skipped (the skill says "not configured" instead of guessing).
+
+slug: acme-bookings                 # lowercase-with-hyphens; used for folders and reports
+name: Acme Bookings
+path: /Users/you/work/acme-bookings # absolute path of the git repo root
+
+# ---------------------------------------------------------------- git
+git:
+  base_branch: development          # default for --from
+  remote: origin
+  branch_pattern: "feat/story-{id}-{slug}"   # {id} = story id, {slug} = from the story file name
+  commit_style: conventional        # conventional | plain
+  commit_scope_suffix: "(Story {id})"        # appended to every commit subject; "" for none
+  no_ai_coauthor: true              # never add AI co-author lines to commit commands
+
+# ---------------------------------------------------------------- docs
+# Paths are relative to the repo root. Globs allowed. {id} = story id, {epic} = epic folder.
+docs:
+  dev_story: "docs/stories/*/story-{id}-*.md"
+  qa_story: "docs/qa-stories/*/qa-{id}-*.md"
+  assignments: "docs/stories/assignments.md"   # table with Dev, QA, status per story; "" if none
+  stories_readme: "docs/stories/README.md"     # global constraints + open questions; "" if none
+  screens: "docs/screens.md"                   # screen code -> route, queries, actions; "" if none
+  folder_structure: "docs/folder-structure.md" # where new files go; "" if none
+  srs:                                         # requirements spec; may be absent (skills skip it)
+    md: "docs/srs/SRS.md"                      # text export, fastest to search
+    pdf: "docs/srs/SRS.pdf"
+  design_md: "DESIGN.md"                       # design rules; "" if none
+  extra: []                                    # other docs every story should read
+
+# ---------------------------------------------------------------- story conventions
+story:
+  id_pattern: "\\d+\\.\\d+"          # how a story id looks (2.5, 10.12)
+  tc_prefix: "TC-{id}-"              # test case ids: TC-2.5-001
+  bug_prefix: "BUG-{id}-"            # bug ids: BUG-2.5-001
+  precedence: [story, design, srs]   # who wins when sources disagree
+  trace_ids: ["FR-", "NFR-", "BR-"]  # requirement id prefixes to look up in the SRS
+
+# ---------------------------------------------------------------- commands
+# Run from the repo root. Use {paths}, {spec}, {grep} placeholders where needed.
+commands:
+  install: "npm ci"
+  dev_server: "npm run docker:dev"   # Yor never runs this; it asks you to
+  app_url: "http://localhost:3000"
+  lint: "npm run lint"
+  typecheck: "npm run typecheck"
+  unit: "npm test -- {paths}"
+  unit_all: "npm test"
+  e2e: "npm run e2e -- {spec} --project=chromium -g \"{grep}\""
+  e2e_all: "npm run e2e -- --project=chromium"
+  audit: "npm audit --omit=dev --audit-level=high"
+  secret_scan: "gitleaks detect --no-banner --redact --log-opts=\"origin/{base}..HEAD\""  # "" if not installed
+  migrate_status: "npx prisma migrate status"                                           # "" if no DB
+
+# ---------------------------------------------------------------- test setup
+testing:
+  e2e_dir: "e2e"
+  e2e_helpers: "e2e/helpers"
+  e2e_config: "playwright.config.ts"
+  e2e_workers_note: "workers: 1 on purpose (dev server memory)"   # shown to the agent
+  viewports: [1440, 390]
+  themes: [light, dark]
+  locales: [en]                      # e.g. [en, si, ta]
+  logins:                            # how to sign in per role; NEVER real passwords here
+    citizen: "/en/login with any test ID, OTP from .env TEST_OTP"
+    admin: "/en/staff/login with SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD from .env"
+  a11y: "axe"                        # axe | none
+
+# ---------------------------------------------------------------- paths Yor uses
+paths:
+  qa_scratch: ".yor-qa"              # QA's own scripts + screenshots; added to .git/info/exclude
+  migrations: "prisma/migrations"
+  messages: "messages/*.json"        # i18n files that must stay in sync; "" if none
+
+# ---------------------------------------------------------------- people
+people:
+  me: "your-github-handle"
+  # Dev/QA handles are read from the assignments table when present.
+
+# ---------------------------------------------------------------- optional integrations
+# Each is used only if set AND available; otherwise the skill falls back and says so.
+integrations:
+  design_tool: ""                    # "figma" -> use the Figma MCP for screens
+  browser_mcp: ""                    # "playwright" -> drive the app to look at screens
+  code_graph: ""                     # "graphify" -> query the code graph instead of grep
+  memory_dir: ""                     # e.g. ~/YorVault/projects/acme-bookings ; default $YOR_HOME/projects/<slug>/memory
+
+# ---------------------------------------------------------------- project rules
+# Added to rules.md for this project. They can only add, never remove.
+extra_rules:
+  - "Payment parts are never built in Phase 1."
+  - "Every status change writes an audit row."
+
+never_build: []                      # screen codes / features that are always out of scope
+
+# ---------------------------------------------------------------- per-project flag defaults
+default_flags:
+  dev: []                            # e.g. ["--quick"]
+  qa: []
