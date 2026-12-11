@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0 — 2026-12-11
+
+- New skill `yor-idea`: build a small feature from a plain prompt when there is no story. It turns the idea into a mini story (acceptance criteria, test case ids, out of scope, questions) and a plan, stops for approval, creates the branch only after approval, then runs yor-dev Phases 4–9. Flags `--from`, `--branch`, `--here`, `--plan-only`, `--quick`, `--skip-e2e`
+- Idea ids (`idea-1` …): the approved story is saved as `reports/idea-<n>/story.md`, so `/yor-qa idea-<n>` and `/yor-fix idea-<n>` work on ideas
+- `/yor-dev` with a sentence instead of a story id hands over to `yor-idea`
+- Profile: new `idea` section (`branch_pattern`, `tc_prefix`, `bug_prefix`, `commit_scope_suffix`) and `default_flags.idea`
+- New skill `yor-explain`: read-only walkthrough of how an area of the code works, with `file:line` for every step; `--feasibility` answers "can we add X, and how big is it?". Flags `--deep`, `--feasibility`, `--diagram`, `--save`
+- Installer installs five skills
+
 ## 0.1.0 — 2026-12-01
 
 First public version.
