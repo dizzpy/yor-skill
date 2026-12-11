@@ -1,7 +1,7 @@
 ---
 name: yor-fix
-description: Fix bugs from a Yor QA bug file. Reproduces each bug with a failing test first, proposes a small plan the human approves, fixes it, proves the test now passes, runs regression, and marks the bug Fixed. Never commits or pushes. Use when the user runs /yor-fix, or says "fix BUG-x.x-nnn", "fix the bugs for story x.x". Takes a bug id or a story id, and optional flags (--all-open, --severity, --plan-only).
-argument-hint: "<BUG-id | story-id> [--all-open] [--severity critical,high] [--plan-only]"
+description: Fix bugs from a Yor QA bug file. Reproduces each bug with a failing test first, proposes a small plan the human approves, fixes it, proves the test now passes, runs regression, and marks the bug Fixed. Never commits or pushes. Use when the user runs /yor-fix, or says "fix BUG-x.x-nnn", "fix the bugs for story x.x". Takes a bug id, a story id or an idea id (idea-3), and optional flags (--all-open, --severity, --plan-only).
+argument-hint: "<BUG-id | story-id | idea-id> [--all-open] [--severity critical,high] [--plan-only]"
 ---
 
 # yor-fix: fix reported bugs
@@ -26,10 +26,10 @@ A story id with neither `--all-open` nor `--severity` → list the open bugs and
 
 ## Phase 1. Find the bug and the branch
 
-1. Bug file: `$YOR_HOME/projects/<slug>/reports/story-<id>/bugs-<id>.md`. Not found → ask where the bug report is (the human may paste it or give a PR comment link).
+1. Bug file: `$YOR_HOME/projects/<slug>/reports/story-<id>/bugs-<id>.md` (for an idea: `reports/idea-<n>/bugs-idea-<n>.md`; a bug id like `BUG-idea-3-002` belongs to `idea-3`). Not found → ask where the bug report is (the human may paste it or give a PR comment link).
 2. Pick the bug entries per the argument and flags. Skip entries whose Status is Fixed or Verified (say so).
 3. **Branch**: you should be on the story's feature branch (the bug entry's Build line). Clean working tree required. If you are on another branch, ask before `git switch <branch>`. Never pull or merge; if the branch is behind its remote, give the human the command.
-4. Read the Dev story ACs, the QA test case each bug names, and the project's `lessons.md`.
+4. Read the Dev story ACs, the QA test case each bug names, and the project's `lessons.md`. For an idea, both come from `reports/idea-<n>/story.md`.
 
 ## Phase 2. Reproduce first
 

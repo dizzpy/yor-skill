@@ -45,6 +45,14 @@ story:
   precedence: [story, design, srs]   # who wins when sources disagree
   trace_ids: ["FR-", "NFR-", "BR-"]  # requirement id prefixes to look up in the SRS
 
+# ---------------------------------------------------------------- ideas (/yor-idea)
+# Small features built from a prompt, with no story file. Ids are idea-1, idea-2 …
+idea:
+  branch_pattern: "feat/{slug}"      # {slug} = 2-5 words from the approved idea title
+  tc_prefix: "TC-{id}-"              # TC-idea-3-001
+  bug_prefix: "BUG-{id}-"            # BUG-idea-3-001
+  commit_scope_suffix: ""            # e.g. "(Idea {id})"; "" for none
+
 # ---------------------------------------------------------------- commands
 # Run from the repo root. Use {paths}, {spec}, {grep} placeholders where needed.
 commands:
@@ -105,4 +113,6 @@ never_build: []                      # screen codes / features that are always o
 # ---------------------------------------------------------------- per-project flag defaults
 default_flags:
   dev: []                            # e.g. ["--quick"]
+  idea: []                           # e.g. ["--quick"]
+  explain: []                        # e.g. ["--diagram"]
   qa: []

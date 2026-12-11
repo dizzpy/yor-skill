@@ -1,6 +1,6 @@
 # Yor setup: rules, profile, folders, flags
 
-Every Yor skill (`yor-dev`, `yor-qa`, `yor-fix`) starts with this. Do it silently and fast; only speak when something is missing.
+Every Yor skill (`yor-dev`, `yor-idea`, `yor-qa`, `yor-fix`, `yor-explain`) starts with this. `yor-explain` is read only: it uses only §1–3 and never creates a profile, state or reports. Do it silently and fast; only speak when something is missing.
 
 ## 1. Yor home
 
@@ -12,9 +12,19 @@ $YOR_HOME/
     ├── project.yaml
     ├── reports/story-<id>/      plan.md, summary.md, qa-handoff.md, pr-description.md,
     │                            qa-report-<id>.md, bugs-<id>.md, fix-<bug>.md
-    ├── state/story-<id>.json    phase checkpoints
+    ├── reports/idea-<n>/        the same files, plus story.md (the approved idea story)
+    ├── state/story-<id>.json    phase checkpoints (state/idea-<n>.json for ideas)
     └── memory/                  decisions.md, lessons.md, progress.md, flaky-tests.md
 ```
+
+### Story ids and idea ids
+
+Work comes in two kinds:
+
+- **Story id** (matches the profile's `story.id_pattern`, e.g. `2.5`): the Dev story and QA story are files in the repo (profile `docs`). Folders: `reports/story-<id>/`, `state/story-<id>.json`. Prefixes: `story.tc_prefix`, `story.bug_prefix`.
+- **Idea id** (`idea-<n>`, e.g. `idea-3`), created by `yor-idea`: there are no story files in the repo. The approved story lives at `$YOR_HOME/projects/<slug>/reports/idea-<n>/story.md` and is **both the Dev story and the QA story**. Folders: `reports/idea-<n>/`, `state/idea-<n>.json`. Prefixes: profile `idea.tc_prefix` and `idea.bug_prefix` (defaults `TC-{id}-` and `BUG-{id}-`, so `TC-idea-3-001`). There is no assignments row; the developer is `people.me` unless `story.md` says otherwise.
+
+Wherever a skill writes `story-<id>` in a path, use `idea-<n>` for an idea. Wherever it says "Dev story" or "QA story", read `story.md` for an idea. If `story.md` is missing or its status is not `Approved`, stop and say: "idea-<n> has no approved story yet. Run `/yor-idea` to finish it."
 
 ## 2. Rules
 
@@ -47,7 +57,7 @@ Parse flags from the arguments. Add the profile's `default_flags` for this skill
 
 ## 6. State and resume
 
-After each phase, write `$YOR_HOME/projects/<slug>/state/story-<id>.json`:
+After each phase, write `$YOR_HOME/projects/<slug>/state/story-<id>.json` (or `state/idea-<n>.json`; ideas also store `"prompt": "<the idea text>"`):
 
 ```json
 {

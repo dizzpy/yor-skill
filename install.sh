@@ -42,7 +42,7 @@ case "$TARGET" in
   *) echo "Unknown target: $TARGET (use claude, opencode or agents)" >&2; exit 1 ;;
 esac
 
-SKILLS=(yor-dev yor-qa yor-fix)
+SKILLS=(yor-dev yor-idea yor-qa yor-fix yor-explain)
 
 if [[ "$ACTION" == "uninstall" ]]; then
   for s in "${SKILLS[@]}"; do
@@ -105,6 +105,7 @@ Next:
   1. Hard guards (recommended). Review, then merge one into your agent settings:
        Claude Code: $YOR_HOME/guards/claude-code.settings.json  -> ~/.claude/settings.json
        OpenCode:    $YOR_HOME/guards/opencode.permissions.json  -> ~/.config/opencode/opencode.json
-  2. Open a project and run /yor-dev <story-id> --plan-only. The first run creates
+  2. Open a project and run /yor-dev <story-id> --plan-only (or /yor-idea "<your idea>"
+     --plan-only when there is no story). The first run creates
      $YOR_HOME/projects/<slug>/project.yaml by asking you a few questions.
 EOF

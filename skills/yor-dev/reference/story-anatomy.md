@@ -35,6 +35,8 @@ Use the profile's `story.precedence` (default **story decisions > design > SRS**
 
 ## No formal story?
 
-Solo projects often have a short task description instead. Then:
+Only an idea, no story file at all ("add a CSV export")? Use `/yor-idea "<idea>"`. It writes the story with you and saves it as `reports/idea-<n>/story.md`.
+
+A story file that is only a short task description, with no ACs or test cases:
 - Treat the description as the scope, and write acceptance criteria yourself **in the plan** as a question: "I read the done criteria as: … Correct?"
 - Write test cases with ids `<tc_prefix>001…` in the plan so tests can be named after them.

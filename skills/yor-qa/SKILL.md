@@ -1,7 +1,7 @@
 ---
 name: yor-qa
-description: QA a story someone built. Reads the QA and Dev story, the dev's handoff note and the relevant requirements, runs the automated tests, regression, security and accessibility checks for every test case, writes a bug file in the team format and gives manual test steps. Never fixes the developer's code. Use when the user runs /yor-qa, or says "qa this", "test this story", "do QA for x.x". Takes a story id, PR number or branch, and optional flags (--retest, --only, --full-regression, --no-visual).
-argument-hint: "<story-id | PR number | branch> [--retest] [--only TC-…] [--full-regression] [--no-visual]"
+description: QA a story someone built. Reads the QA and Dev story, the dev's handoff note and the relevant requirements, runs the automated tests, regression, security and accessibility checks for every test case, writes a bug file in the team format and gives manual test steps. Never fixes the developer's code. Use when the user runs /yor-qa, or says "qa this", "test this story", "do QA for x.x". Takes a story id, an idea id (idea-3), a PR number or a branch, and optional flags (--retest, --only, --full-regression, --no-visual).
+argument-hint: "<story-id | idea-id | PR number | branch> [--retest] [--only TC-…] [--full-regression] [--no-visual]"
 ---
 
 # yor-qa: test a story
@@ -27,12 +27,13 @@ There are 8 phases. **Phase 3 is a hard stop: confirm with the human before you 
 
 ## Phase 1. Find what is under test
 
-1. Argument = story id, PR number or branch.
+1. Argument = story id, idea id, PR number or branch.
+   - Idea id (`idea-3`): the QA story and Dev story are both `reports/idea-<n>/story.md` (see setup, "Story ids and idea ids"). The branch is in its state file; switch to it only with a clean tree.
    - PR: `gh pr view <n> --json number,title,headRefName,author,body,files`, then `gh pr checkout <n>` (only with a clean working tree; otherwise show the changes and ask).
    - Branch: `git fetch` then `git switch <branch>` (clean tree only).
    - Nothing given: use the current branch.
 2. Files: QA story, Dev story, and the assignments row (profile `docs`). Take the **developer's handle** from that row for @mentions, exact spelling.
-3. If the human is the story's developer (profile `people.me`), warn them: nobody should test their own story. Continue only if they say so.
+3. If the human is the story's developer (profile `people.me`), warn them: nobody should test their own story. Continue only if they say so. For an idea, the human is usually the developer: say it once in one line and carry on unless they want someone else to test it.
 4. Record the build: branch and `git rev-parse --short HEAD`. Save state.
 
 ## Phase 2. Read and understand

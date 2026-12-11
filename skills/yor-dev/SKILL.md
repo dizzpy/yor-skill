@@ -1,6 +1,6 @@
 ---
 name: yor-dev
-description: Build one story end to end from its Dev story, QA story and the relevant requirements, with a plan the human approves before any code is written. Creates the feature branch, never commits or pushes. Use when the user runs /yor-dev, or says "dev story x.x", "build story x.x", "start to dev this". Takes a story id and optional flags (--from, --branch, --plan-only, --quick, --skip-e2e).
+description: Build one story end to end from its Dev story, QA story and the relevant requirements, with a plan the human approves before any code is written. Creates the feature branch, never commits or pushes. Use when the user runs /yor-dev, or says "dev story x.x", "build story x.x", "start to dev this". Takes a story id and optional flags (--from, --branch, --plan-only, --quick, --skip-e2e). For a feature idea with no story, use yor-idea instead.
 argument-hint: "<story-id> [--from <branch>] [--branch <name>] [--plan-only] [--quick] [--skip-e2e]"
 ---
 
@@ -29,6 +29,8 @@ Rules: unknown or conflicting flags → stop and ask. No flag removes a rule or 
 ## Phase 1. Setup: story and branch
 
 1. **Story id** = the first argument. If missing, read it from the current branch name using the profile's `branch_pattern`. If still none, ask.
+   - The argument is a **sentence describing a feature**, not a story id (e.g. `/yor-dev add a dark mode toggle`) → there is no story. Say "No story for this, so I'll treat it as an idea." and follow [../yor-idea/SKILL.md](../yor-idea/SKILL.md) with the same text and flags.
+   - The argument is an **idea id** (`idea-3`) → it was planned by `yor-idea`. Continue it with [../yor-idea/SKILL.md](../yor-idea/SKILL.md) (it resumes from the saved state).
 2. **Find the files** with the profile's `docs` globs: Dev story, QA story, and the story's row in the assignments table (Dev, QA, needs, points). None found or several match → list what you found and ask.
 3. **Working tree**: `git status --porcelain`. Anything uncommitted → stop, show the files, and let the human decide. Never stash, reset or commit for them.
 4. **Base branch**: `--from`, else profile `git.base_branch`, else `development`. `git fetch <remote>`, then `git rev-parse --verify <remote>/<base>`.
