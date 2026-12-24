@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# yor-skill installer (macOS / Linux)
+# yor-skill installer (macOS / Linux; on Windows use install.ps1)
 #
 # Without cloning:
 #   curl -fsSL https://raw.githubusercontent.com/dizzpy/yor-skill/main/install.sh | bash
@@ -94,7 +94,7 @@ done
 
 # Keep a copy of the guards next to your Yor data, so you can merge them later.
 mkdir -p "$YOR_HOME/guards"
-cp "$REPO_DIR"/guards/*.json "$YOR_HOME/guards/"
+cp "$REPO_DIR"/guards/* "$YOR_HOME/guards/"
 echo "guards    -> $YOR_HOME/guards/"
 
 cat <<EOF
@@ -105,7 +105,9 @@ Next:
   1. Hard guards (recommended). Review, then merge one into your agent settings:
        Claude Code: $YOR_HOME/guards/claude-code.settings.json  -> ~/.claude/settings.json
        OpenCode:    $YOR_HOME/guards/opencode.permissions.json  -> ~/.config/opencode/opencode.json
-  2. Open a project and run /yor-dev <story-id> --plan-only (or /yor-idea "<your idea>"
+  2. Optional, Claude Code only, needs Node.js: shorten long passing test output.
+     Merge $YOR_HOME/guards/claude-code.output-filter.json into ~/.claude/settings.json
+  3. Open a project and run /yor-dev <story-id> --plan-only (or /yor-idea "<your idea>"
      --plan-only when there is no story). The first run creates
      $YOR_HOME/projects/<slug>/project.yaml by asking you a few questions.
 EOF
