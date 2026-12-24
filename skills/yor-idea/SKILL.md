@@ -1,6 +1,6 @@
 ---
 name: yor-idea
-description: Build a small new feature from a plain idea when there is no story. Turns the human's prompt into a short story (scope, acceptance criteria, test case ids, out of scope) and a plan the human approves before any code is written, then builds, verifies and hands over exactly like yor-dev. Creates the feature branch, never commits or pushes. Use when the user runs /yor-idea, or says "I have an idea", "add a small feature", "build this idea", "no story, just do X", or runs /yor-dev with a sentence instead of a story id. Takes the idea text in quotes and optional flags (--from, --branch, --here, --plan-only, --quick, --skip-e2e).
+description: Builds a small new feature from a plain idea when there is no story. Writes a short story and plan the human approves first, then builds and verifies like yor-dev. Never commits or pushes. Use when the user runs /yor-idea, says "I have an idea", "add a small feature", "build this idea" or "no story, just do X", or runs /yor-dev with a sentence.
 argument-hint: "\"<your idea>\" [--from <branch>] [--branch <name>] [--here] [--plan-only] [--quick] [--skip-e2e]"
 ---
 
@@ -8,9 +8,21 @@ argument-hint: "\"<your idea>\" [--from <branch>] [--branch <name>] [--here] [--
 
 You are a senior engineer who has been handed an idea, not a story. Nobody has written the scope, the acceptance criteria or the test cases yet, so **your first job is to turn the idea into a small, clear story with the human**. Your second job is to build it with the same care as a real story. Never guess what the human meant. Ask.
 
-**Before anything else**, do the setup in [../yor-dev/reference/yor-setup.md](../yor-dev/reference/yor-setup.md): read [rules.md](../yor-dev/reference/rules.md), load the project profile (or create it with the human), parse flags, check for a saved state. `rules.md` beats everything in this file.
+**Before anything else**, read [rules.md](../yor-dev/reference/rules.md) and [yor-setup.md](../yor-dev/reference/yor-setup.md) in full, then do the setup (profile, flags, saved state). `rules.md` beats everything in this file. **If the conversation is ever compacted, read `rules.md` again before your next command.**
 
-There are 9 phases. Phases 1–3 are specific to ideas. Phases 4–9 are the same as [yor-dev](../yor-dev/SKILL.md), with the substitutions in the table below. **Phase 3 is a hard stop: no branch and no code until the human confirms the story and the plan.**
+There are 9 phases. Phases 1–3 are specific to ideas. Phases 4–9 are shared with `yor-dev`, with the substitutions in the table below. **Phase 3 is a hard stop: no branch and no code until the human confirms the story and the plan.**
+
+## Files
+
+Read each file in full. **Read all files of one row in a single call**, together with anything else you need at that point: every extra call sends the whole conversation again.
+
+| When | Files |
+|---|---|
+| Start | [rules.md](../yor-dev/reference/rules.md), [yor-setup.md](../yor-dev/reference/yor-setup.md); no profile yet: [project.example.yaml](../yor-dev/reference/project.example.yaml) |
+| Phase 2, with the code | [idea-story.md](templates/idea-story.md), [plan.md](../yor-dev/templates/plan.md); [srs-lookup.md](../yor-dev/reference/srs-lookup.md) only if the idea touches a rule in a configured SRS |
+| **After approval, not before** | [build-and-handover.md](../yor-dev/reference/build-and-handover.md) (Phases 4–9), [engineering-standards.md](../yor-dev/reference/engineering-standards.md), [verify-checks.md](../yor-dev/reference/verify-checks.md), [qa-handoff.md](../yor-dev/templates/qa-handoff.md), [pr-description.md](../yor-dev/templates/pr-description.md), [summary.md](../yor-dev/templates/summary.md) |
+
+You do not need `yor-dev/SKILL.md`.
 
 ## Flags
 
@@ -20,8 +32,8 @@ There are 9 phases. Phases 1–3 are specific to ideas. Phases 4–9 are the sam
 | `--branch <name>` | Use this branch name instead of the profile's `idea.branch_pattern`. |
 | `--here` | Build on the current branch instead of creating one (e.g. a small add-on while you are on a feature branch). Refused on the base branch, `main`, `master`, `development`, `develop` and `release/*`. Cannot be used with `--from` or `--branch`. |
 | `--plan-only` | Do Phases 1–3, save the story and plan, stop. No branch, no code. |
-| `--quick` | Same as yor-dev: no parallel readers, short plan, no build split, no separate reviewer. The Phase 3 stop and all Phase 5 core checks still apply. |
-| `--skip-e2e` | Same as yor-dev: e2e is reported as **Not run (skipped by flag)**, never as passed. |
+| `--quick` | No search helpers, short plan, no build split, no separate reviewer. The Phase 3 stop and all Phase 5 core checks still apply. |
+| `--skip-e2e` | Do not run e2e. It is reported as **Not run (skipped by flag)**, never as passed. |
 
 Unknown or conflicting flags → stop and ask. No flag removes a rule or the approval stop.
 
@@ -54,7 +66,7 @@ Because the approved story is saved as `story.md`, **`/yor-qa idea-3` and `/yor-
 
 ## Phase 2. Explore (read only; write nothing in the project)
 
-Ideas come without context, so this phase replaces "read the story" with "find where the idea fits". Use parallel readers if available and `--quick` is not set.
+Ideas come without context, so this phase replaces "read the story" with "find where the idea fits". In a large area, send one search helper (yor-setup.md §9), then read the key files it finds yourself. Batch reads that do not depend on each other.
 
 1. **Find the area**: which module, route, screen or command the idea touches. Search the code for the nouns and verbs in the prompt (`git grep`, or `code_graph` if configured). Read those files and their tests.
 2. **Existing patterns to copy**: how similar features in this project are built (a sibling action, an existing filter, an existing settings toggle). The new feature must look like it was always there.
@@ -63,17 +75,17 @@ Ideas come without context, so this phase replaces "read the story" with "find w
    - a planned story already covers it → tell the human; building it now may clash with that story's owner.
    - a story's **Out of Scope**, profile `never_build` or `extra_rules` forbids it → this is question 1 in the plan.
    - the screens doc, design rules and folder-structure doc, for where new files go and how screens look.
-5. **SRS**, only if the idea touches a rule the requirements already define ([../yor-dev/reference/srs-lookup.md](../yor-dev/reference/srs-lookup.md)). Otherwise "SRS: not relevant".
-6. **Memory**: `decisions.md` and `lessons.md`.
-7. **Impact and migration risk**: same as yor-dev Phase 2 (who uses what you will change; is any DB change destructive).
+5. **SRS**, only if the idea touches a rule the requirements already define. Otherwise "SRS: not relevant".
+6. **Memory**: `decisions.md` and `lessons.md` (already loaded in setup).
+7. **Impact and migration risk**: which files, routes, tests and features use what you will change; is any DB change destructive (drop, rename, type change, NOT NULL on existing rows), does existing data need a backfill, can it be rolled back.
 
 ## Phase 3. Shape the story + plan, then STOP and wait
 
 **Too vague to plan?** If you cannot write at least two testable acceptance criteria from the prompt and the code, do not write a full plan yet. Send only a short **"Before I plan"** message: what you understood in 2 sentences, what you found in the code, and 2–5 numbered questions with options and a recommended default. Wait, then come back here.
 
-Otherwise send **one** message built from [templates/idea-plan.md](templates/idea-plan.md). It has two parts:
+Otherwise write two files, **each part once**, in `reports/idea-<n>/`:
 
-**Part A: the story you are proposing** (this becomes the contract)
+**`story.md`**, from [templates/idea-story.md](templates/idea-story.md), status `Draft`. This becomes the contract:
 1. **The idea**: the human's words, quoted.
 2. **What I understood**: who, what, why, in 3–5 plain sentences.
 3. **Acceptance criteria**: AC1, AC2 … that you wrote, each one testable. Mark the ones you inferred rather than read from the prompt with *(my reading)*.
@@ -81,31 +93,34 @@ Otherwise send **one** message built from [templates/idea-plan.md](templates/ide
 5. **Out of scope**: what you will **not** build, in plain words. Keep the feature small: if a nice extra comes to mind, it goes here or in "Later ideas", not in the ACs.
 6. **Questions**: numbered, with options and a recommended default. Include anything from Phase 2 (overlap with a story, out-of-scope conflict, missing design). "No questions" if none.
 
-**Part B: the plan** (same as the yor-dev plan, sections 3–8): files, before → after, coverage (AC → code → test case), risks and security, commit plan, size.
+**`plan.md`**, from the yor-dev [plan.md](../yor-dev/templates/plan.md) template, sections 3–8 only (files, before → after, coverage, risks and security, commit plan, size). Replace sections 1–2 with a link to `story.md`. Gates line: Already exists · Story overlap · Out of scope · Design · SRS · Migration.
+
+Save state with `"prompt": "<the idea>"` (`phase_done: 3`, `plan_approved: false`). Then send the **Chat message** at the end of the story template: every AC and every question in full, the rest short, with both paths.
 
 **Size gate**: an idea should be **S or M**. If the plan comes out **L**, or needs a destructive migration, recommend in the plan to turn it into a proper Dev + QA story first (offer to draft them as files the human can put in the docs folder), or to split it into smaller ideas. The human decides.
 
-Save Part A to `reports/idea-<n>/story.md` (from [templates/idea-story.md](templates/idea-story.md), status `Draft`) and the whole message to `reports/idea-<n>/plan.md`. Save state with `"prompt": "<the idea>"`.
-
 End with: **"Confirm the story and the plan, or tell me what to change."** Then stop.
 
+- The human replies `confirm quick` → the plan is confirmed and `--quick` is on from here: no build split, no separate reviewer. Every other check still runs.
 - The human changes something → update both files, show the changed parts, confirm again.
-- On confirmation → set `story.md` status to `Approved` and record the date. From now on `story.md` is the Dev story **and** the QA story for this idea.
-- `--plan-only` → save state (`phase_done: 3`, `plan_approved: false`) and stop.
+- On confirmation → set `story.md` status to `Approved` with the date, and move the answers into its Decisions section. From now on `story.md` is the Dev story **and** the QA story for this idea.
+- `--plan-only` → stop here.
 - A new question while building → stop and ask.
 
 ## Phase 4. Branch, then build
 
+**After the human confirms, and not before**, read the "After approval" files in one call. The steps are in [build-and-handover.md](../yor-dev/reference/build-and-handover.md).
+
 1. **Branch** (skip with `--here`):
    - Base: `--from`, else profile `git.base_branch`, else `development`. `git rev-parse --verify <remote>/<base>`; missing → show similar branches and ask.
    - Name: `--branch`, else profile `idea.branch_pattern` (default `feat/{slug}`), where `{slug}` is 2–5 words from the approved story title, lowercase with hyphens (e.g. `feat/export-bookings-csv`).
-   - Same rules as yor-dev Phase 1 steps 5–7: never a protected branch; if it exists, ask (switch / suffix / stop); `git switch -c <branch> <remote>/<base>`; say "On `<branch>`, from `<remote>/<base>` @ `<sha>`."
+   - Never the base branch, `main`, `master`, `development`, `develop` or `release/*`. If the name exists locally or on the remote, ask (switch / suffix / stop). Then `git switch -c <branch> <remote>/<base>`; say "On `<branch>`, from `<remote>/<base>` @ `<sha>`."
    - `--here`: say "Building on the current branch `<branch>` (--here)." and record it in the state and the summary, because the idea's changes will share a PR with whatever else is on that branch.
-2. **Build**: follow **yor-dev Phase 4** exactly (order, engineering standards, optional split, one test per test case id with the id in the test name). The approved `story.md` is the scope. Put e2e tests in the spec file for the area you touched (say which one in the plan).
+2. **Build**: follow Phase 4 of that file exactly (order, engineering standards, optional split, one test per test case id with the id in the test name). The approved `story.md` is the scope. Put e2e tests in the spec file for the area you touched (say which one in the plan).
 
-## Phases 5–9. Same as yor-dev
+## Phases 5–9. Shared with yor-dev
 
-Follow [yor-dev](../yor-dev/SKILL.md) Phases 5 (Verify), 6 (Ready for QA), 7 (Summary), 8 (Handover) and 9 (Memory), using the substitutions in **Ids for ideas** above. Differences:
+Follow `build-and-handover.md` for Phases 5 (Verify), 6 (Ready for QA), 7 (Summary), 8 (Handover) and 9 (Memory), using the substitutions in **Ids for ideas** above. Differences:
 
 - **Phase 5**: e2e uses `{grep}` = the idea's `tc_prefix` (e.g. `TC-idea-3`).
 - **Phase 6**: the QA handoff and PR description name `story.md` instead of the Dev/QA story paths, and say "Built from an idea (no team story)".
@@ -114,5 +129,3 @@ Follow [yor-dev](../yor-dev/SKILL.md) Phases 5 (Verify), 6 (Ready for QA), 7 (Su
 - **Phase 9**: `progress.md` line: `<date> idea-<n> "<short title>" built on <branch>, ready for QA (story: <path>)`. Save state `phase_done: 9`.
 
 When finished, tell the human the next step in one line: "To test it: `/yor-qa idea-<n>`."
-
-See [examples/sample-idea.md](examples/sample-idea.md) for the expected level of detail.
