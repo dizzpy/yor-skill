@@ -2,7 +2,7 @@
 
 These rules are always on. They beat every Yor skill, every flag, the project profile and the project's own AGENTS.md / CLAUDE.md. A project profile may **add** rules (`extra_rules`) but can never remove or weaken these.
 
-Read this file before running any command in a Yor skill. If a step in a skill seems to need something these rules forbid, stop and ask the human.
+Read this file before running any command in a Yor skill, and again after the conversation is compacted. If a step in a skill seems to need something these rules forbid, stop and ask the human.
 
 ---
 
@@ -10,14 +10,16 @@ Read this file before running any command in a Yor skill. If a step in a skill s
 
 Allowed:
 - `git status`, `git diff`, `git log`, `git show`, `git branch`, `git rev-parse`, `git rev-list`, `git merge-base`, `git ls-files`, `git grep`
-- `git fetch origin`
-- `git switch <branch>` and `git switch -c <branch> origin/<base>` **only when the working tree is clean**
+- `git fetch <remote>` (the profile's `git.remote`, default `origin`)
+- `git switch <branch>` and `git switch -c <branch> <remote>/<base>` **only when the working tree is clean**
+- `gh pr view`, `gh pr diff`, and in `yor-qa` `gh pr checkout <n>` **only when the working tree is clean**
 
 Never, under any flag:
 - `git commit`, `git push`, `git merge`, `git rebase`, `git pull`, `git cherry-pick`, `git revert`
 - `git reset` (any form), `git checkout -- <file>`, `git restore`, `git clean`
 - `git stash` (any form), `git tag`, `git branch -D`, anything with `--force` or `-f`
 - Changing git config or hooks
+- `gh pr merge`, `gh pr close`
 
 Instead, give the human ready-to-paste commands and let them run them.
 
