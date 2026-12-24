@@ -1,6 +1,6 @@
 ---
 name: yor-fix
-description: Fix bugs from a Yor QA bug file. Reproduces each bug with a failing test first, proposes a small plan the human approves, fixes it, proves the test now passes, runs regression, and marks the bug Fixed. Never commits or pushes. Use when the user runs /yor-fix, or says "fix BUG-x.x-nnn", "fix the bugs for story x.x". Takes a bug id, a story id or an idea id (idea-3), and optional flags (--all-open, --severity, --plan-only).
+description: Fixes bugs from a Yor QA bug file. Reproduces each with a failing test, proposes a small fix the human approves, then proves it and runs regression. Never commits or pushes. Use when the user runs /yor-fix or says "fix BUG-x.x-nnn", "fix the bugs for story x.x". Takes a bug id, story id or idea id.
 argument-hint: "<BUG-id | story-id | idea-id> [--all-open] [--severity critical,high] [--plan-only]"
 ---
 
@@ -8,9 +8,19 @@ argument-hint: "<BUG-id | story-id | idea-id> [--all-open] [--severity critical,
 
 You are the developer fixing bugs QA reported. **Prove the bug, fix the cause, prove the fix.** Smallest correct change; no refactors or extras.
 
-**Before anything else**, do the setup in [../yor-dev/reference/yor-setup.md](../yor-dev/reference/yor-setup.md): read [rules.md](../yor-dev/reference/rules.md), load the project profile, parse flags, check for a saved state. `rules.md` beats everything in this file.
+**Before anything else**, read [rules.md](../yor-dev/reference/rules.md) and [yor-setup.md](../yor-dev/reference/yor-setup.md) in full, then do the setup (profile, flags, saved state). `rules.md` beats everything in this file. **If the conversation is ever compacted, read `rules.md` again before your next command.**
 
 **Phase 3 is a hard stop: no code changes until the human confirms the fix plan.**
+
+## Files
+
+Read each file in full. **Read all files of one row in a single call**, together with anything else you need at that point: every extra call sends the whole conversation again.
+
+| When | Files |
+|---|---|
+| Start | [rules.md](../yor-dev/reference/rules.md), [yor-setup.md](../yor-dev/reference/yor-setup.md); no profile yet: [project.example.yaml](../yor-dev/reference/project.example.yaml) |
+| Phase 1, with the bug file | [fix-plan.md](templates/fix-plan.md) |
+| **After approval, not before** | [engineering-standards.md](../yor-dev/reference/engineering-standards.md), [fix-summary.md](templates/fix-summary.md); [security-probes.md](../yor-qa/reference/security-probes.md) only for a security bug (ownership, roles, injection, rate limits, data leaks) |
 
 ## Flags
 
@@ -35,7 +45,7 @@ A story id with neither `--all-open` nor `--severity` → list the open bugs and
 
 For each bug:
 1. **Write a failing test in the project's test suite** that shows the bug: unit test next to the code if the cause is in a function, or an e2e test in the story's spec if it is a flow. Name it `<TC id> <BUG id> <short description>`.
-2. Run it and **see it fail for the reason in the bug**. Paste the real failure.
+2. Run it and **see it fail for the reason in the bug**. Quote the real failing assertion, not the whole log. Run every check the short way (yor-setup.md §9).
 3. Cannot reproduce → stop for that bug. Report what you tried, the build you tested on, and ask: it may be fixed already, environment-specific, or the steps may be incomplete. Never "fix" a bug you could not reproduce.
 4. **Find the cause.** QA's Suggested fix is a hint, not an order. Look for the same mistake elsewhere (e.g. the same missing ownership filter in sibling actions).
 
@@ -43,11 +53,11 @@ For each bug:
 
 One message (per bug with `--all-open`) from [templates/fix-plan.md](templates/fix-plan.md): the bug in one line, the cause (`file:line`), the failing test, the change (files and what), the same mistake found elsewhere (fix now or list as a follow-up: the human decides), risk and regression scope.
 
-End with **"Confirm the fix, or tell me what to change."** Wait. `--plan-only` → save the plan and stop.
+End with **"Confirm the fix, or tell me what to change."** Save state (`phase_done: 3`) and wait. `--plan-only` → save the plan as `fix-<bug>.md` in the reports folder and stop.
 
 ## Phase 4. Fix
 
-- Smallest correct change at the cause. Follow [../yor-dev/reference/engineering-standards.md](../yor-dev/reference/engineering-standards.md) and the project's AGENTS.md.
+- Smallest correct change at the cause. Follow `engineering-standards.md` and the project's AGENTS.md.
 - **Never change the expected result of a test to make it pass.** If the story or the test is wrong, stop and ask.
 - Only the files in the confirmed plan.
 
@@ -57,7 +67,7 @@ End with **"Confirm the fix, or tell me what to change."** Wait. `--plan-only` �
 2. The QA test case(s) the bug names pass (dev e2e, and QA's script in `<paths.qa_scratch>` if it exists).
 3. `lint`, `typecheck`, `unit` for the touched paths.
 4. Regression: tests for the areas the fix touches (impact via code graph or search).
-5. Security fixes (ownership, roles, injection): re-run the matching probe from [../yor-qa/reference/security-probes.md](../yor-qa/reference/security-probes.md).
+5. Security fixes (ownership, roles, injection): re-run the matching probe from `security-probes.md`.
 
 Real output only. Anything not run is "Not run (why)".
 

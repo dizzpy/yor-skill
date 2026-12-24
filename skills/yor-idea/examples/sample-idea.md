@@ -1,6 +1,6 @@
 # Sample: an idea with no story ("Acme Bookings")
 
-A worked example showing the expected level of detail for `/yor-idea`. Names, files and numbers are illustrative. Do not copy them into a real project.
+A worked example showing the level of detail of `story.md` and `plan.md` for `/yor-idea`. For people to read; the skills do not load it. In the chat, Yor sends every acceptance criterion and question, and links to these files. Names, files and numbers are illustrative. Do not copy them into a real project.
 
 The human typed:
 
@@ -10,12 +10,12 @@ The human typed:
 
 ---
 
-## Phase 3 message (story + plan)
+## Phase 3: the two files
 
 **Will branch:** `feat/export-bookings-csv` from `origin/development` · **Flags:** none
 **Gates:** Already exists no · Story overlap none (searched `docs/stories` for "export", "csv") · Out of scope ok · Design n/a (one button on an existing screen) · SRS not relevant · Migration none
 
-### Part A. The story I propose
+### story.md
 
 #### The idea
 > let admins export the bookings list as CSV
@@ -48,7 +48,7 @@ Staff with the ADMIN role can download the bookings they are looking at on the a
 1. **Guest phone and email in the file?** The list screen hides them. a) leave them out **(recommended: personal data, not needed)**, b) include them.
 2. **Row limit**: a) 5,000 **(recommended: the list query already handles that size)**, b) no limit (streamed).
 
-### Part B. The plan
+### plan.md
 
 **Create**: `modules/bookings/export-csv.ts` (+test), `app/[locale]/admin/bookings/export/route.ts`
 **Change**: `app/[locale]/admin/bookings/page.tsx` (button), `modules/bookings/queries.ts` (reuse `listBookings` filters), `messages/en.json`, `e2e/admin-bookings.spec.ts`
