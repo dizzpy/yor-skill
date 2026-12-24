@@ -16,6 +16,8 @@
       "Bash(git branch -D:*)",
       "Bash(git checkout --:*)",
       "Bash(git config:*)",
+      "Bash(gh pr merge:*)",
+      "Bash(gh pr close:*)",
       "Bash(rm -rf:*)",
       "Bash(sudo:*)",
       "Bash(npx prisma migrate reset:*)",
