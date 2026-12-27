@@ -3,13 +3,21 @@
 // Check it: node guards/shorten-output.mjs --test
 import assert from "node:assert/strict";
 
-const CHECK = /\b(test|tests|jest|vitest|playwright|cypress|pytest|lint|eslint|tsc|typecheck|build|audit)\b/;
+// Matches one command that IS a check, not one that only mentions "test" or "build" (cat tests/a.js).
+const CHECK = /^(\w+=\S*\s+)*((npm|pnpm|yarn|bun)\s+(run\s+)?(test|lint|typecheck|build|audit|e2e)(:[\w:-]+)?|((npx|bunx|pnpm exec|yarn)\s+)?(jest|vitest|playwright test|cypress run|eslint|tsc)|(python3?\s+-m\s+)?pytest|node\s+--test|(go|cargo|dotnet)\s+(test|build)|make\s+(test|lint|build))(?=\s|$)/;
+const HARMLESS = /^(cd|echo|export)(\s|$)/;
+
+// Every part of the command must be a check or harmless, so file contents are never cut.
+function isCheck(command) {
+  const parts = command.split(/&&|\|\||[;|\n]/).map((p) => p.trim()).filter(Boolean);
+  return parts.some((p) => CHECK.test(p)) && parts.every((p) => CHECK.test(p) || HARMLESS.test(p));
+}
 const NOTABLE = /not ok|\bfail|error|warn|skip|flaky|✖|✗|✘|×/i;
 const KEEP_LAST = 20, KEEP_NOTABLE = 30, MIN_LINES = 60;
 
 export function shorten(command, text) {
   const lines = text.split("\n");
-  if (!CHECK.test(command) || lines.length < MIN_LINES) return null;
+  if (!isCheck(command) || lines.length < MIN_LINES) return null;
   const head = lines.slice(0, -KEEP_LAST);
   const notable = head.filter((l) => NOTABLE.test(l));
   const more = notable.length - KEEP_NOTABLE;
@@ -27,7 +35,10 @@ if (process.argv.includes("--test")) {
   assert.ok(out.split("\n").length < 30 && out.includes("✖ TC-1 failed") && out.endsWith("✔ test 99"));
   assert.match(shorten("npm test", "warn\n".repeat(200)), /more notable lines hidden/);
   assert.equal(shorten("npm test", "ok"), null);
-  assert.equal(shorten("cat src/app.js", long), null);
+  for (const c of ["cat src/app.js", "cat tests/booking.test.js", "git diff -- test/", "grep -rn build src", "npm test && cat tests/a.js"])
+    assert.equal(shorten(c, long), null, c);
+  for (const c of ["npm run test:unit -- src", "cd app && npx jest", "CI=1 pnpm build", "npx tsc --noEmit 2>&1", "python -m pytest", "npx playwright test e2e/a.spec.ts"])
+    assert.ok(shorten(c, long), c);
   console.log("shorten-output: ok");
 } else {
   let raw = "";
