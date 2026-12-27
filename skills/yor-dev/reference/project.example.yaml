@@ -66,7 +66,7 @@ commands:
   e2e: "npm run e2e -- {spec} --project=chromium -g \"{grep}\""
   e2e_all: "npm run e2e -- --project=chromium"
   audit: "npm audit --omit=dev --audit-level=high"
-  secret_scan: "gitleaks detect --no-banner --redact --log-opts=\"origin/{base}..HEAD\""  # "" if not installed
+  secret_scan: "gitleaks stdin --no-banner --redact"  # Yor pipes the uncommitted change into it; "" if not installed
   migrate_status: "npx prisma migrate status"                                           # "" if no DB
 
 # ---------------------------------------------------------------- test setup
@@ -115,4 +115,5 @@ default_flags:
   dev: []                            # e.g. ["--quick"]
   idea: []                           # e.g. ["--quick"]
   explain: []                        # e.g. ["--diagram"]
-  qa: []
+  qa: []                             # e.g. ["--no-visual"]
+  fix: []                            # e.g. ["--all-open"]

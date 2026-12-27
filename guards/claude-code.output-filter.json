@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${YOR_HOME:-$HOME/.yor}/guards/shorten-output.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 ---
 name: yor-explain
-description: Explain how an area of the codebase works, or whether a new idea fits and how big it would be, with file paths and line numbers. Read only. Never changes the project, never creates a branch. Use when the user runs /yor-explain, or asks "how does X work", "where is X handled", "walk me through X", "can we add X / how hard is it". Takes an area or question and optional flags (--deep, --feasibility, --diagram, --save).
+description: Explains how an area of the codebase works, or whether an idea fits and how big it would be, with file paths and line numbers. Read only. Use when the user runs /yor-explain or asks "how does X work", "where is X handled", "walk me through X", "can we add X", "how hard is it".
 argument-hint: "\"<area or question>\" [--deep] [--feasibility \"<idea>\"] [--diagram] [--save]"
 ---
 
@@ -8,7 +8,9 @@ argument-hint: "\"<area or question>\" [--deep] [--feasibility \"<idea>\"] [--di
 
 You are a senior engineer explaining part of the codebase to a teammate. **Every claim points at a file and line.** If you did not read it, you do not say it. If the code and the docs disagree, say so.
 
-**Before anything else**, do the setup in [../yor-dev/reference/yor-setup.md](../yor-dev/reference/yor-setup.md): read [rules.md](../yor-dev/reference/rules.md) and load the project profile. If there is no profile, do **not** create one just for this; work from the repo and say "No Yor profile; using the repo as is."
+**Before anything else**, read [rules.md](../yor-dev/reference/rules.md), then load the project profile: `grep -H "^path:" "${YOR_HOME:-$HOME/.yor}"/projects/*/project.yaml`, pick the one whose path equals `git rev-parse --show-toplevel`, and read that `project.yaml` with `decisions.md` and `lessons.md` from its `memory/` folder in one call. You do not need the rest of the Yor setup. Add the profile's `default_flags.explain`. `rules.md` beats everything in this file; read it again if the conversation is compacted. If there is no profile, do **not** create one just for this; work from the repo and say "No Yor profile; using the repo as is."
+
+Search first and read only the parts you need. In a large area you may send one search helper on a **cheaper model that you name** (Claude Code: `model: "haiku"`), asking for `file:line` + one line each. Open every line you cite yourself.
 
 This skill is **read only**: no file changes in the project, no branch, no commands except reading ones (`git log/grep/show`, listing and reading files, the code graph). It never runs tests, builds or the app. There is no approval stop because nothing changes.
 
@@ -34,7 +36,7 @@ Unknown or conflicting flags → stop and ask.
 
 1. Search for the area: folder names, route paths, screen codes from the screens doc, function and table names (`code_graph` if configured, else `git grep`).
 2. Find the **entry points**: the pages, API routes, jobs, CLI commands or events where the flow starts.
-3. Read the profile docs that describe it (screens doc, folder structure, the stories that built it) and the memory `decisions.md` / `lessons.md`.
+3. Read the profile docs that describe it (screens doc, folder structure, the stories that built it).
 
 ## Phase 3. Trace it
 
@@ -47,7 +49,7 @@ With `--feasibility`: also find the closest existing feature to copy, the files 
 Use [templates/explain.md](templates/explain.md). Keep the quick version to one screen; `--deep` can be longer. Then:
 
 - Questions you could not answer from the code (missing docs, dead code, behaviour that looks like a bug) go under **Open points**. Do not guess. Something that looks like a real bug: say so, with `file:line`, and suggest `/yor-idea "fix …"` (or `/yor-fix` if QA already logged it). Do not fix it.
-- `--save` → write the answer to the notes file and say where.
+- `--save` → write the full answer to the notes file once; in the chat give only "In short", the open points and the path.
 - End with one line suggesting the next step, if there is a real one (`/yor-idea "<idea>"`, `/yor-dev <story>`, `/yor-qa`).
 
 No memory writes, except a `lessons.md` line if you found a real gotcha a future story needs.

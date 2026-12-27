@@ -1,10 +1,10 @@
 # Sample: Story 3.2 (Guest cancels a booking)
 
-A worked example for a made-up project ("Acme Bookings") showing the expected level of detail for the Phase 3 plan and the Phase 7 summary. Questions, file names and numbers are illustrative. Do not copy them into a real story.
+A worked example for a made-up project ("Acme Bookings") showing the level of detail of `plan.md` (Phase 3) and `summary.md` (Phase 7). For people to read; the skills do not load it. In the chat, Yor sends a shorter version with every question, the risks and the commit commands, and links to these files. Questions, file names and numbers are illustrative. Do not copy them into a real story.
 
 ---
 
-## Phase 3 message (the plan)
+## Phase 3: plan.md
 
 **Branch:** `feat/story-3.2-guest-cancel-booking` from `origin/development` @ `4f2a91c` · **Dev:** @alex · **QA:** @sam · **Flags:** none
 **Gates:** Dependencies 3.1 on development ✅ · Design B4/B5 desktop + mobile ✅ · SRS FR-021, FR-022, BR-009 read · Migration additive
@@ -40,7 +40,7 @@ M · 9 files · Build: split. I build the migration, state machine and `cancelBo
 
 ---
 
-## Phase 7 message (the summary, short)
+## Phase 7: summary.md (short)
 
 ### What I built
 - Cancel button and confirm dialog on B4, showing the fee when it applies
@@ -66,7 +66,7 @@ M · 9 files · Build: split. I build the migration, state machine and `cancelBo
 | 2 | same, check-in tomorrow | Guest | Cancel | Dialog shows a one-night charge |
 | 3 | another guest's booking id | Guest | open it | Not found page |
 
-### Handover
+### Commit commands (sent in the chat, not saved in summary.md)
 ```bash
 git add prisma/
 git commit -m "feat(db): add cancelledAt and status/check-in index (Story 3.2)"

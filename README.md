@@ -6,7 +6,7 @@
 
 From a story, an idea or a bug: it plans, you approve, it builds and proves it with tests, and the commits stay yours.
 
-[![Version](https://img.shields.io/badge/version-0.2.0-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.3.0-blue)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Skills](https://img.shields.io/badge/skills-5-orange)](#-the-skills)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-supported-8A2BE2)](#-install)
@@ -38,7 +38,7 @@ Works with any agent that supports `SKILL.md` skills, including **Claude Code** 
 ## ⚡ Quick start
 
 ```bash
-# 1. Install all five skills
+# 1. Install all five skills (macOS, Linux; for Windows see Install)
 curl -fsSL https://raw.githubusercontent.com/dizzpy/yor-skill/main/install.sh | bash
 
 # 2. Open a project in your agent and try it (no code is written with --plan-only)
@@ -63,6 +63,7 @@ yor-skill turns the agent into a careful engineer that follows a real developmen
 | ✋ **You approve every plan** | No code is written until you confirm. No guessing, no surprise features. |
 | ✅ **Proves its work** | Lint, types, unit, e2e, regression, security and accessibility checks. A check counts as passed only if it actually ran and passed. |
 | 🔒 **Git stays yours** | It creates the feature branch, but never commits, pushes, merges or rebases. You get ready-to-paste commands. |
+| 🪙 **Careful with tokens** | Loads instructions only when a phase needs them, keeps full logs in files, and writes each report once. The chat gets the short version. |
 | 🧹 **Your repo stays clean** | Plans, reports and memory live in `~/.yor`, not in your project. |
 | 🔁 **One set of skills, any project** | Everything project-specific lives in one profile file. |
 
@@ -108,7 +109,7 @@ flowchart LR
 
 ### `/yor-dev` · build a story
 
-Reads the Dev story, QA story, requirements and existing code, asks about anything unclear, shows a plan and **stops for your approval**. Then it builds, runs every check, and gives you a summary with ready-to-paste commit commands.
+Reads the Dev story, QA story, requirements and existing code, asks about anything unclear, shows a short plan with a link to the full one, and **stops for your approval**. Then it builds, runs every check, and gives you a short summary with ready-to-paste commit commands.
 
 ```text
 /yor-dev 2.5
@@ -127,7 +128,7 @@ Reads the Dev story, QA story, requirements and existing code, asks about anythi
 | 3 | **Plan ✋** | Understanding, questions, files, before → after, coverage, risks, commit plan. **Stops for your approval** |
 | 4 | Build | Data → domain → routes → UI → text → tests. Larger stories split across parallel builders after the foundation |
 | 5 | Verify | Lint, types, unit, story e2e, regression, dependency audit, secret scan, accessibility, query and migration checks, fresh review |
-| 6 | Ready for QA | Checks the branch against the base, self-reviews the diff, updates docs, writes the QA handoff and PR description |
+| 6 | Ready for QA | Self-reviews the diff, updates docs, checks the branch against the base, writes the QA handoff and PR description |
 | 7 | Summary | What was built, files, coverage, real test results, how to check it |
 | 8 | Handover | Ready-to-paste commit and push commands. **You run them** |
 | 9 | Memory | Saves decisions and lessons for future stories |
@@ -142,7 +143,7 @@ Reads the Dev story, QA story, requirements and existing code, asks about anythi
 | `--from <branch>` | Base branch (default from the profile, else `development`) |
 | `--branch <name>` | Use your own branch name |
 | `--plan-only` | Stop after the plan |
-| `--quick` | Small stories: short plan, no parallel agents, no separate review |
+| `--quick` | Small stories: short plan, no helper agents, no separate review. Yor suggests it when a story is small |
 | `--skip-e2e` | Don't run e2e (reported as *Not run*, never as passed) |
 
 </details>
@@ -188,7 +189,7 @@ For when there is no story, just an idea. It finds where the idea fits in the co
 | `--branch <name>` | Use your own branch name (default `feat/<slug>`) |
 | `--here` | Build on the current feature branch instead of creating a new one |
 | `--plan-only` | Stop after the mini story and plan |
-| `--quick` | Short plan, no parallel agents, no separate review |
+| `--quick` | Short plan, no helper agents, no separate review |
 | `--skip-e2e` | Don't run e2e (reported as *Not run*) |
 
 </details>
@@ -274,7 +275,7 @@ If it spots something that looks like a bug, it tells you with `file:line` and s
 
 ## 📦 Install
 
-**Requirements:** macOS or Linux, `git`, and an agent that supports skills (Claude Code, OpenCode, or another `SKILL.md`-compatible agent).
+**Requirements:** macOS, Linux or Windows, `git` 2.30 or newer (on Windows, [Git for Windows](https://git-scm.com/download/win), which includes Git Bash), and an agent that supports skills (Claude Code, OpenCode, or another `SKILL.md`-compatible agent).
 
 ### Step 1 · Install the skills
 
@@ -284,6 +285,7 @@ Run **one** command for your agent.
 |---|---|
 | **Claude Code** (and OpenCode) | `curl -fsSL https://raw.githubusercontent.com/dizzpy/yor-skill/main/install.sh \| bash` |
 | **OpenCode only**, in its own folder | `curl -fsSL https://raw.githubusercontent.com/dizzpy/yor-skill/main/install.sh \| bash -s -- --target opencode` |
+| **Windows** (PowerShell), Claude Code and OpenCode | `irm https://raw.githubusercontent.com/dizzpy/yor-skill/main/install.ps1 \| iex` |
 | **Any other agent** (Cursor, Codex, Gemini CLI …), needs Node.js | `npx skills add dizzpy/yor-skill -g` |
 
 The default install goes to `~/.claude/skills/`, which OpenCode also reads, so one install covers both. With `npx skills`, `-g` makes the skills available in every project.
@@ -305,7 +307,7 @@ Restart your agent, then:
 
 ### Step 3 · Add the safety guards (recommended, 1 minute)
 
-The skills already follow [`rules.md`](skills/yor-dev/reference/rules.md). The guards make your agent **block** dangerous commands (`git commit`, `git push`, `rm -rf`, database resets …) even if the model forgets the rules. The installer saved them in `~/.yor/guards/`.
+The skills already follow [`rules.md`](skills/yor-dev/reference/rules.md). The guards make your agent **block** dangerous commands (`git commit`, `git push`, `gh pr merge`, `rm -rf`, database resets …) even if the model forgets the rules. The installer saved them in `~/.yor/guards/`.
 
 <details>
 <summary><b>Claude Code</b></summary>
@@ -336,6 +338,15 @@ If you already have `~/.config/opencode/opencode.json`, copy the `permission` bl
 
 **Test it:** ask your agent to run `git commit -m test`. It should be refused.
 
+<details>
+<summary><b>Optional: shorten long test output</b> (Claude Code, needs Node.js)</summary>
+
+The skills already keep test output short. This hook also does it for every other session: when a test, lint or build command **passes** with 60 lines or more, Claude sees only the notable lines (warnings, skips) and the last 20. Failed commands are never shortened.
+
+Copy the `hooks` section of `~/.yor/guards/claude-code.output-filter.json` into `~/.claude/settings.json`. If you already have a `PostToolUse` list, add the entry to it.
+
+</details>
+
 ### Step 4 · Use it in a project
 
 ```bash
@@ -364,6 +375,12 @@ The first time, yor-skill sets up the project with you: it looks at your repo (s
 
 Add options after `bash -s --`, for example: `curl … | bash -s -- --ref v0.2.0`
 
+On Windows the options are `-Target`, `-Ref`, `-Link` and `-Uninstall`:
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/dizzpy/yor-skill/main/install.ps1))) -Target opencode
+```
+
 <details>
 <summary><b>Want to edit the skills?</b> Clone and link instead</summary>
 
@@ -372,7 +389,8 @@ Your edits apply right away:
 ```bash
 git clone https://github.com/dizzpy/yor-skill.git
 cd yor-skill
-./install.sh --link
+./install.sh --link       # Windows: .\install.ps1 -Link
+./scripts/check.sh        # checks links, front matter and sizes
 ```
 
 </details>
@@ -395,7 +413,7 @@ Always on, for every skill. A project can add rules but never remove them.
 
 | Area | Rule |
 |---|---|
-| **Git** | Fetch, branch and switch only. Never commit, push, merge, rebase, reset or stash. |
+| **Git** | Fetch, branch and switch only. Never commit, push, merge, rebase, reset or stash. Never merges or closes a PR. |
 | **Destructive actions** | No deleting folders, resetting databases or editing merged migrations. |
 | **Services** | Never starts or stops your dev server or Docker. It asks you. |
 | **Secrets & personal data** | Never printed, logged or stored in reports. |
@@ -453,10 +471,11 @@ Every option is in [`project.example.yaml`](skills/yor-dev/reference/project.exa
 └── projects/<slug>/
     ├── project.yaml            the project profile
     ├── reports/story-<id>/     plan, summary, QA handoff, PR description,
-    │                           QA report, bugs, fix plans
+    │                           QA report, bugs, manual test guide, fix plans
     ├── reports/idea-<n>/       the same, plus story.md (the approved idea)
     ├── notes/                  saved /yor-explain answers (--save)
     ├── state/                  progress, so a stopped run can continue
+    ├── logs/                   full output of the last run of each check
     └── memory/                 decisions, lessons, progress, flaky tests
 ```
 
@@ -475,6 +494,8 @@ yor-skill works best with a **Dev story** and a **QA story** per feature:
 
 See [`story-anatomy.md`](skills/yor-dev/reference/story-anatomy.md) for what each section does.
 
+Worked examples of what Yor writes: [a plan and summary](skills/yor-dev/examples/sample-plan-and-summary.md), [an idea](skills/yor-idea/examples/sample-idea.md), [a bug file](skills/yor-qa/examples/sample-bugs.md).
+
 - **Only a short task description?** That works too: yor-skill writes the acceptance criteria and test case ids into the plan for you to confirm.
 - **No story at all, just an idea?** Use `/yor-idea "<idea>"`.
 
@@ -490,8 +511,10 @@ yor-skill/
 │   ├── yor-qa/         test a story or idea
 │   ├── yor-fix/        fix reported bugs
 │   └── yor-explain/    explain code, check feasibility (read only)
-├── guards/             permission guards for Claude Code and OpenCode
-├── install.sh          installer (curl, clone or link)
+├── guards/             permission guards for Claude Code and OpenCode, optional output filter
+├── scripts/check.sh    checks links, front matter and sizes before a release
+├── install.sh          installer for macOS / Linux (curl, clone or link)
+├── install.ps1         installer for Windows
 └── CHANGELOG.md
 ```
 

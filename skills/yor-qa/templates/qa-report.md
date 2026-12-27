@@ -64,3 +64,23 @@ Scope: <affected areas only / full suite (--full-regression)>
 - [ ] Regression of affected areas passes
 
 **Verdict:** Ready to merge / Ready with follow-ups (<bug ids>) / Not ready (<bug ids or regression area>)
+
+---
+<!-- Everything above goes in qa-report-<id>.md. Everything below is the Chat message: send it, do not save it. -->
+
+# Chat message
+
+**QA: Story <id> <title>** · build `<branch>` @ `<commit>`
+**Verdict: <Ready to merge / Ready with follow-ups / Not ready>**: <one line why, including regression>
+
+✅ <n> passed · ❌ <n> failed · ⛔ <n> blocked · ⏭ <n> not run
+
+**Bugs**
+| Id | Severity | What is wrong | Where |
+|---|---|---|---|
+| <BUG id> | <severity> | <one line> | `<file:line>` |
+
+**Not proven:** <every test case or check that is blocked, not run or flaky, with the reason; or "nothing">
+**For you to test by hand:** <up to 3 checks: what to do, what to look for; more than 3: "<n> checks in `<path>/manual-test-guide.md`"; or "nothing">
+
+Report: `<path>/qa-report-<id>.md` · Bugs: `<path>/bugs-<id>.md`

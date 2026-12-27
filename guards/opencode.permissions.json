@@ -32,6 +32,8 @@
       "git branch -D*": "deny",
       "git checkout --*": "deny",
       "git config*": "deny",
+      "gh pr merge*": "deny",
+      "gh pr close*": "deny",
       "rm -rf*": "deny",
       "sudo*": "deny",
       "npx prisma migrate reset*": "deny"
