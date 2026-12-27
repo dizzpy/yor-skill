@@ -116,7 +116,7 @@ L="${YOR_HOME:-$HOME/.yor}/projects/<slug>/logs"; mkdir -p "$L"
 ```
 
 - **The exit code decides pass or fail**, not the text. Never pipe a check straight into `tail` or `grep`: that hides its exit code.
-- Failed → read the failures only: `grep -nE "not ok|FAIL|✖|✗|✘|Error" "$L/<check>.log" | head -n 40`, then the lines around the one you are fixing. Never cut a failure you have not understood.
+- Failed → read the failures only: `grep -niE "not ok|FAIL|✖|✗|✘|Error" "$L/<check>.log" | head -n 40`, then the lines around the one you are fixing. Never cut a failure you have not understood.
 - Checks that do not depend on each other → one call.
 
 **Reading code:** search first, then read the parts you need. `--stat` before a full diff. Do not re-read a file you just wrote or already have.
